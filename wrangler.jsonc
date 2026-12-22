@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "private-dns", // must match the project name in the Cloudflare dashboard
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // gets the newest blocklists before every deploy
+  "build": { "command": "node tools/build-lists.mjs && node tools/build-app.mjs" },
+  // every Monday at 19:23 UTC; does nothing until a deploy hook is added in the app's settings
+  "triggers": { "crons": ["23 19 * * 1"] },
+  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": true }],
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // only these wake the code; the app's own files are free and unlimited
+    "run_worker_first": ["/d/*", "/p/*", "/api/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "observability": { "enabled": false }
+}

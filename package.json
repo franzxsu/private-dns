@@ -1,0 +1,15 @@
+{
+  "name": "private-dns",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "My own DNS filter. Blocks ads and trackers on every device, runs on Cloudflare's free plan.",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "lists": "node tools/build-lists.mjs --force",
+    "test": "node --test test/unit.test.mjs test/outage.test.mjs test/app.test.mjs && node test/e2e.mjs"
+  },
+  "devDependencies": { "wrangler": "4.176.2" }
+}
