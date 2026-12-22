@@ -43,7 +43,7 @@ function show() {
   key = at; view = VIEWS[id]; args = rest;
   document.body.className = SOLO.has(id) || !signedIn() ? 'solo' : '';
   const under = tab ? id : id === 'check' || id === 'companies' ? 'home' : 'settings';
-  for (const a of tabs.children) a.toggleAttribute('aria-current', a.dataset.tab === under);
+  for (const a of tabs.children) if (a.dataset.tab === under) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   main.replaceChildren(); view.enter(main, rest); blank(); paintHead();
   scrollTo(0, back || tab ? spots.get(at) ?? 0 : 0);
 }
@@ -61,6 +61,7 @@ tabs.addEventListener('click', (e) => {
 bar.addEventListener('click', (e) => { if (e.target.closest('[data-back]') && path.length > 1) { e.preventDefault(); history.back(); } });
 addEventListener('hashchange', show);
 addEventListener('head', paintHead);
+addEventListener('sheetclosed', () => view?.change?.('sheet'));
 
 on((kind, data) => { if (!ready) return; view.change(kind, data); if (kind === 'problem') blank(); steady('head', paintHead); });
 let beat = 0;

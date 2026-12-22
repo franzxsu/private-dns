@@ -42,6 +42,7 @@ export const home = {
     if (kind === 'problem') paintStrip();
     if (kind === 'q') { paintStrip(); soon ||= setTimeout(() => { soon = 0; paintNow(true); }, Math.max(0, 1000 - (Date.now() - moved))); }
     else if (kind === 'home' || kind === 'names') { paintStrip(); paintNow(false); paintCompanies(); }
+    else if (kind === 'sheet') { if (late) paintNow(true); }
     else if (kind === 'live') title();
     else if (kind === 'cfg') paintStrip();
   },
@@ -88,7 +89,8 @@ function paintNow(move) {
   const box = $('#now .rows', root), h = S.home;
   if (h && !cfg().logs) return put(box, html`<p class="empty">The log is off, so names aren’t kept. You can turn it on in Settings.</p>`);
   if (!h?.last.length) return put(box, html`<p class="empty">Nothing yet. Lookups show up here a few seconds after your phone uses the internet.</p>`);
-  if (move && (touching() || sheetOpen())) { late = true; steady('now', () => paintNow(true)); return; }
+  if (move && sheetOpen()) { late = true; return; } // caught up as soon as the sheet closes
+  if (move && touching()) { late = true; steady('now', () => paintNow(true)); return; }
   late = false; moved = Date.now();
   const seen = new Map(), old = new Map([...box.children].filter((x) => x.dataset.k).map((x) => [x.dataset.k, x]));
   for (const e of h.last) { const k = `${+e.stop} ${e.name}`; if (!seen.has(k)) seen.set(k, e); if (seen.size === ROWS) break; }

@@ -107,6 +107,7 @@ export function closeSheet() {
   const gone = () => { if (el.isConnected) { el.close(); el.remove(); } };
   el.addEventListener('animationend', gone); setTimeout(gone, 260);
   onClose?.();
+  dispatchEvent(new Event('sheetclosed'));
 }
 act('close', closeSheet);
 export const head = (title) => html`<div class="hd"><h2>${title}</h2><button class="x" data-do="close" aria-label="Close">${icon.close}</button></div>`;

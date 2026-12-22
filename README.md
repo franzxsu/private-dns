@@ -17,7 +17,7 @@ It can't remove ads that come from the same servers as the content. That include
 You need a free Cloudflare account and this repository on your GitHub.
 
 1. In Cloudflare, open **Workers & Pages** and choose **Create application**.
-2. Next to **Import a repository**, choose **Get started**. Connect GitHub and pick `private-dns`.
+2. Choose **GitHub** (or **Import a repository**, if that's what it shows). Sign in if it asks, then pick `private-dns`.
 3. Keep every setting as it is, including the name, and choose **Save and Deploy**. It takes about 2 minutes.
 4. Open the address it shows, which ends in `workers.dev`, and set a password right away. Until you do, whoever opens the page first can set it.
 5. Follow the steps on the page.

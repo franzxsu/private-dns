@@ -36,7 +36,7 @@ test('everything the page points to exists, and the offline copy includes every 
   for (const [, f] of page.matchAll(/(?:href|src)="\/([^"]+)"/g)) assert.ok(existsSync(new URL(f, pub)), f);
   for (const i of JSON.parse(read('app.webmanifest')).icons) assert.ok(existsSync(new URL(i.src.slice(1), pub)), i.src);
   execFileSync('node', [new URL('../tools/build-app.mjs', import.meta.url).pathname]);
-  const { files, version } = JSON.parse(read('files.json')); assert.match(version, /^[0-9a-f]{12}$/); assert.ok(files.includes('/'));
-  for (const f of readdirSync(new URL('js/', pub))) assert.ok(files.includes(`/js/${f}`), f);
+  const { files, version } = JSON.parse(read('files.json')); assert.match(version, /^[0-9a-f]{12}$/); assert.match(files['/'], /^[0-9a-f]{16}$/);
+  for (const f of readdirSync(new URL('js/', pub))) assert.ok(files[`/js/${f}`], f);
   assert.ok(!/<script(?![^>]*src=)|\son\w+=|style="/.test(page), 'nothing inline, because the security headers forbid it');
 });
