@@ -79,6 +79,11 @@ addEventListener('signedin', async (e) => {
   start();
 });
 
+// The first versions of iOS 27 can't load a home-screen icon from the network and show a grey letter instead.
+// An icon that is part of the page itself still works there.
+if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && /Version\/27\./.test(navigator.userAgent)) {
+  fetch('/icons/icon-180.png').then((r) => r.blob()).then((b) => { const f = new FileReader(); f.onload = () => { $('link[rel=apple-touch-icon]').href = f.result; }; f.readAsDataURL(b); }).catch(() => {});
+}
 history.scrollRestoration = 'manual';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => r.active?.postMessage('check')).catch(() => {});

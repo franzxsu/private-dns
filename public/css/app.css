@@ -15,7 +15,7 @@
   --on: #0a4fb0; --paused: #8f4e00; --bad: #ad2417;
   --stop: #d2391b; --pass: #7489a6;
   --link: #0a4fb0; --press: rgb(11 31 58 / .07); --shade: rgb(6 16 32 / .5);
-  --side: 1.2rem; --tabs: 3.15rem;
+  --side: 1.2rem; --tabs: 3.15rem; --bar: 4rem;
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
 }
 @media (prefers-color-scheme: dark) {
@@ -52,7 +52,7 @@ h1, h2, h3 { font-weight: 700; line-height: 1.12; text-wrap: balance; }
 [data-state="on"] { --field: var(--on); }
 [data-state="paused"], [data-state="off"] { --field: var(--paused); }
 [data-state="bad"] { --field: var(--bad); }
-#bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .75rem; padding: calc(var(--safe-t) + .7rem) var(--side) .7rem; min-height: calc(var(--safe-t) + 4rem); }
+#bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .75rem; padding: calc(var(--safe-t) + var(--bar) - 3.3rem) var(--side) .7rem; min-height: calc(var(--safe-t) + var(--bar)); }
 #bar h1 { flex: 1; font-size: 1.65rem; }
 #bar h1.big { font-size: 2.35rem; letter-spacing: -.005em; }
 #lead { padding: 0 var(--side) 1.05rem; font-size: 1.16rem; line-height: 1.32; }
@@ -202,12 +202,12 @@ label.f { display: block; font-weight: 600; margin-bottom: .35rem; }
 .err:empty { display: none; }
 
 /* ── log ── */
-.find { position: sticky; top: calc(var(--safe-t) + 3.95rem); z-index: 4; background: var(--paper); padding: .8rem var(--side) .7rem; border-bottom: 1px solid var(--rule); display: grid; gap: .6rem; }
+.find { position: sticky; top: calc(var(--safe-t) + var(--bar) - .05rem); z-index: 4; background: var(--paper); padding: .8rem var(--side) .7rem; border-bottom: 1px solid var(--rule); display: grid; gap: .6rem; }
 .find .ft { display: flex; gap: .6rem; }
 .find .seg { flex: 1; }
 .find select { appearance: none; -webkit-appearance: none; max-width: 9rem; min-height: 2.75rem; padding: 0 1.7rem 0 .7rem; text-overflow: ellipsis; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237489a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right .6rem center / .8rem; border: 1.5px solid var(--ink); border-radius: 8px; font-weight: 600; }
 .day { padding: 1.1rem var(--side) .3rem; font-size: 1.1rem; font-weight: 700; }
-.fresh { position: sticky; top: calc(var(--safe-t) + 12.4rem); z-index: 3; display: block; margin: .6rem auto -3rem; padding: .5rem 1rem; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; }
+.fresh { position: sticky; top: calc(var(--safe-t) + var(--bar) + 8.4rem); z-index: 3; display: block; margin: .6rem auto -3rem; padding: .5rem 1rem; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; }
 
 /* ── sheet ── */
 dialog.sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 34rem; max-height: min(88dvh, 46rem); margin: 0 auto; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
@@ -254,6 +254,9 @@ h2 + .steps { padding-top: .5rem; }
 #toast:not(.on) { transform: translateY(1rem); opacity: 0; pointer-events: none; }
 #toast span { flex: 1; }
 #toast button { text-decoration: underline; text-underline-offset: .2em; padding: .2rem 0; }
+
+/* iOS 27 blurs a little of the page below the clock in home-screen apps, so the title starts lower there */
+@media (display-mode: standalone) and (max-width: 859px) { :root { --bar: 4.5rem; } }
 
 /* ── bigger screens ── */
 @media (min-width: 860px) {
