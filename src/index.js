@@ -2,6 +2,7 @@
 //   /d/<secret>/<device>              DNS lookups from phones and browsers
 //   /p/<secret>/<device>.mobileconfig the iPhone profile
 //   /api/*                            the app, answered by the Store
+//   /send/api, /send/f, /send/in      Send, the second app: files and text between phone and PC (box.js)
 //   everything else                   the app's own files, served for free without waking this code
 import { TYPES, blockedReply, failReply, parseQuery, reply, subnetOf, tidy } from './dns.js';
 import { DEFAULTS } from './config.js';
@@ -10,6 +11,7 @@ import { profile } from './profile.js';
 import { SERVICES, recall, remember, resolve } from './upstream.js';
 import { lists } from './engine.js';
 export { Store } from './store.js';
+export { Box } from './box.js';
 
 const store = (env) => env.STORE.get(env.STORE.idFromName('home'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -42,9 +44,9 @@ function note(env, ctx, colo, e) {
   const k = `${e.dev} ${e.stop} ${e.name}`, same = batch.get(k);
   if (same) { same.n++; same.ms = Math.max(same.ms, e.ms); } else batch.set(k, e);
   const now = Date.now(), wait = watched ? 600 : 4000;
-  if (now > due) { due = now + wait + 3000; ctx.waitUntil(sleep(wait).then(() => send(env, colo))); }
+  if (now > due) { due = now + wait + 3000; ctx.waitUntil(sleep(wait).then(() => deliver(env, colo))); }
 }
-async function send(env, colo) {
+async function deliver(env, colo) {
   const list = [...batch.values()], n = asked;
   batch = new Map(); asked = 0; due = 0;
   if (!list.length) return;
@@ -102,6 +104,21 @@ async function lookup(request, url, env, ctx) {
   return new Response(body, { headers: { 'content-type': 'application/dns-message', 'cache-control': ttl ? `private, max-age=${ttl}` : 'no-store' } });
 }
 
+// ── Send: checks who is asking, then hands over to its own storage ──
+const known = new Map(); // sign-ins checked in the last minute, so sending a file doesn't ask again for every part
+async function send(request, url, env) {
+  if (url.pathname.startsWith('/send/api/')) {
+    const live = url.pathname === '/send/api/live', [name, sock] = (request.headers.get('sec-websocket-protocol') ?? '').split(',').map((s) => s.trim());
+    const token = live ? (name === 'pdns' ? sock : '') : request.headers.get('authorization')?.replace(/^Bearer /, '');
+    if (live && request.headers.get('upgrade') !== 'websocket') return Response.json({ error: 'This address is for live updates.' }, { status: 426 });
+    if (!token || !((known.get(token) ?? 0) > Date.now())) {
+      if (!token || !(await store(env).signed(token))) return Response.json({ error: 'Sign in again.' }, { status: 401, headers: { 'cache-control': 'no-store' } });
+      if (known.size > 40) known.clear(); known.set(token, Date.now() + 60e3);
+    }
+  }
+  return env.BOX.get(env.BOX.idFromName('home')).fetch(request);
+}
+
 export default {
   async scheduled(event, env) { await store(env).weekly(); },
   async fetch(request, env, ctx) {
@@ -109,9 +126,10 @@ export default {
     if (url.pathname.startsWith('/d/')) return lookup(request, url, env, ctx);
     if (url.pathname.startsWith('/api/')) {
       const r = await store(env).fetch(request);
-      if (request.method !== 'GET') changed = true; // use the new settings from the very next lookup
+      if (request.method !== 'GET') { changed = true; known.clear(); } // use the new settings from the very next lookup
       return r;
     }
+    if (/^\/send\/(api|f|in)\//.test(url.pathname)) return send(request, url, env);
     const p = /^\/p\/([a-z0-9]+)\/([a-z0-9-]{1,24})\.mobileconfig$/.exec(url.pathname);
     if (p) {
       const c = await load(env);

@@ -32,6 +32,8 @@
 /* follows the text size chosen in iOS Settings */
 @supports (-webkit-touch-callout: none) { html { font: -apple-system-body; } }
 html { background: var(--paper); overscroll-behavior: none; -webkit-text-size-adjust: 100%; scroll-padding: 6rem 0; }
+/* iOS 26 and 27 make a home-screen app one status bar too short (WebKit bug 301108), unless the page is as tall as the screen */
+@media (display-mode: standalone) { html { min-height: 100vh; } }
 body { font-family: Barlow, system-ui, sans-serif; font-size: 1rem; font-weight: 500; line-height: 1.35; color: var(--ink); background: var(--paper); min-height: 100dvh; font-variant-numeric: lining-nums; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; touch-action: manipulation; }

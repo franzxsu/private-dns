@@ -142,6 +142,8 @@ export class Store extends DurableObject {
     if (now - s.seen > DAY) this.sql.exec('UPDATE sess SET seen = ? WHERE h = ?', now, h);
     return h;
   }
+  /** Asked by Send, which uses the same sign-in. */
+  async signed(token) { try { await this.who(token); return true; } catch { return false; } }
   async session(label) {
     const token = random(32), now = Date.now();
     this.sql.exec('INSERT INTO sess (h, label, made, seen) VALUES (?, ?, ?, ?)', await hash(token), String(label ?? '').slice(0, 40), now, now);

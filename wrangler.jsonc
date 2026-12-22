@@ -15,9 +15,9 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // only these wake the code; the app's own files are free and unlimited
-    "run_worker_first": ["/d/*", "/p/*", "/api/*"]
+    "run_worker_first": ["/d/*", "/p/*", "/api/*", "/send/api/*", "/send/f/*", "/send/in/*"]
   },
-  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }, { "name": "BOX", "class_name": "Box" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }, { "tag": "v2", "new_sqlite_classes": ["Box"] }],
   "observability": { "enabled": false }
 }

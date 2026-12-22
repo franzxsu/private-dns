@@ -29,6 +29,6 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('message', (e) => { if (e.data === 'check') e.waitUntil(update().catch(() => {})); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || /^\/((api|d|p)\/|files\.json|sw\.js)/.test(u.pathname)) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || /^\/((api|d|p)\/|send(\/|$)|files\.json|sw\.js)/.test(u.pathname)) return;
   e.respondWith((async () => (await caches.match(e.request.mode === 'navigate' ? '/' : u.pathname)) ?? fetch(e.request))());
 });

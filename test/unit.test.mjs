@@ -6,6 +6,7 @@ import { DEFAULTS, cleanDomain, cleanPatch } from '../src/config.js';
 import { covers, decide, prepare, unmask } from '../src/filter.js';
 import { openLists } from '../src/lists.js';
 import { scheduleOn } from '../src/time.js';
+import { boundaryOf, fileNameOf, pageOf, readForm, typeOf } from '../src/form.js';
 import { answer, nameBytes, query, read, rr } from './packets.mjs';
 
 const lists = openLists(new Uint8Array(readFileSync(new URL('../src/generated/lists.bin', import.meta.url))).buffer);
@@ -106,4 +107,33 @@ test('a decision costs next to nothing', () => {
   const c = conf(), names = ['www.google.com', 'a.b.c.d.example.co.uk', 'googleads.g.doubleclick.net', 'gateway.icloud.com'];
   const s = performance.now(); for (let i = 0; i < 200000; i++) decide(c, lists, names[i & 3], now);
   const us = (performance.now() - s) / 200; assert.ok(us < 50, `${us} µs`); console.log(`    ${us.toFixed(2)} µs per decision`);
+});
+
+test('a form is read the same way the built-in reader does, however it is cut up', async () => {
+  const pick = (n) => Math.floor(Math.random() * n), nasty = ['\r\n', '\r\n--', '--', '\r', '\n', '\r\n\r\n', '\r\n----form', '\r\n----formdata', '\r\n----formY\r\n', '\r\n------formX', '----formX', 'plain', '\u00e9\u{1f3ac}'];
+  for (let round = 0; round < 600; round++) {
+    const parts = [], b = '--formX', names = ['IMG 1.HEIC', 'caf\u00e9 \u{1f3ac}.mov', 'a.txt'];
+    for (let i = pick(5); i >= 0; i--) { const file = pick(2), data = Buffer.concat(Array.from({ length: pick(6) }, () => (pick(2) ? Buffer.from(nasty[pick(nasty.length)]) : crypto.getRandomValues(Buffer.alloc(pick(80)))))); if (data.includes(`\r\n--${b}`)) { i++; continue; } parts.push({ file: file ? names[pick(3)] : null, type: file ? 'image/heic' : '', data }); }
+    if (!parts.length) continue;
+    const whole = Buffer.concat([...parts.flatMap((p, i) => [Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="f${i}"${p.file ? `; filename="${p.file}"\r\nContent-Type: ${p.type}` : ''}\r\n\r\n`), p.data, Buffer.from('\r\n')]), Buffer.from(`--${b}--\r\n`)]);
+    const cut = 1 + pick(round % 3 ? 40 : 3), body = async function* () { for (let a = 0; a < whole.length; a += cut) yield new Uint8Array(whole.subarray(a, a + cut)); }, got = [];
+    const done = await readForm(body(), boundaryOf(`multipart/form-data; boundary=${b}`), (h) => { const x = { file: fileNameOf(h), type: typeOf(h), bits: [], push(d) { this.bits.push(Buffer.from(d)); }, end() { this.done = true; } }; got.push(x); return x; });
+    assert.equal(done, true); assert.deepEqual(got.map((x) => [x.file, x.type, Buffer.concat(x.bits).toString('hex'), x.done]), parts.map((p) => [p.file, p.type, p.data.toString('hex'), true]));
+    if (parts.some((p) => p.data.includes(`--${b}`))) continue; // Node's own reader trips over that, although it's allowed
+    const theirs = [...await new Request('http://x', { method: 'POST', body: whole, headers: { 'content-type': `multipart/form-data; boundary=${b}` } }).formData()]; assert.equal(theirs.length, got.length);
+    for (const [i, [, v]] of theirs.entries()) if (typeof v !== 'string') { assert.equal(v.name, got[i].file); assert.deepEqual(Buffer.from(await v.arrayBuffer()), Buffer.concat(got[i].bits)); }
+  }
+});
+test('a form that stops halfway, or is no form at all, is noticed', async () => {
+  const some = async function* (...l) { for (const x of l) yield new TextEncoder().encode(x); }, sink = () => ({ push() {}, end() {} });
+  assert.equal(await readForm(some('--b\r\nContent-Disposition: form-data; name="a"\r\n\r\nhalf of i'), 'b', sink), false); assert.equal(await readForm(some('nothing here'), 'b', sink), false);
+  assert.equal(await readForm(some(), 'b', sink), false); assert.equal(await readForm(some('x'), null, sink), false); assert.equal(await readForm(some('--b\r\n', 'x'.repeat(20000)), 'b', sink), false);
+  assert.equal(boundaryOf('multipart/form-data; boundary="a b"'), 'a b'); assert.equal(boundaryOf('text/plain'), null); assert.equal(fileNameOf('\r\nContent-Disposition: form-data; name="filename=x"'), null); assert.equal(fileNameOf("x; filename*=UTF-8''caf%C3%A9.txt"), 'caf\u00e9.txt');
+});
+test('the address is found in a shared page or bookmark', () => {
+  const at = (s) => pageOf(new TextEncoder().encode(s));
+  assert.equal(at('<html><link href="https://a.com/x?a=1&amp;b=2" rel="canonical">'), 'https://a.com/x?a=1&b=2'); assert.equal(at("<html><meta content='https://b.com/' property='og:url'>"), 'https://b.com/'); assert.equal(at('<html><a href="https://c.com">'), null);
+  assert.equal(at('<?xml version="1.0"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist><dict><key>URL</key><string>https://d.com/y</string></dict></plist>'), 'https://d.com/y');
+  assert.equal(at('[InternetShortcut]\r\nURL=https://e.com/z\r\n'), 'https://e.com/z'); assert.equal(at('bplist00\u0001SURL_\u0010https://f.com/a\u0008\u000b'), 'https://f.com/a'); assert.equal(at(' https://g.com/a \n'), 'https://g.com/a');
+  assert.equal(at('<plist><!-- http://www.apple.com/DTDs/PropertyList-1.0.dtd --><dict><key>Name</key><string>x</string></dict></plist>'), null); assert.equal(at('<link rel="canonical" href="javascript:alert(1)">'), null);
 });

@@ -9,7 +9,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "lists": "node tools/build-lists.mjs --force",
-    "test": "node --test test/unit.test.mjs test/outage.test.mjs test/app.test.mjs && node test/e2e.mjs"
+    "test": "node --test test/unit.test.mjs test/outage.test.mjs test/app.test.mjs && node test/e2e.mjs && node test/send.mjs"
   },
   "devDependencies": { "wrangler": "4.176.2" }
 }

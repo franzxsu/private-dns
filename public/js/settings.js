@@ -27,6 +27,7 @@ export const settings = page('Settings', null, () => {
     <section><h2>Your server</h2><div class="go first"><span>Free requests used today<small>${num(h.used)} of ${num(LIMIT)}. Starts over at ${resetTime()}.</small><svg class="meter" role="img" aria-label="${Math.round(used * 100)}% used"><rect class="track" width="100%" height="8" rx="4"/><rect class="used" width="${(used * 100).toFixed(2)}%" height="8" rx="4"/></svg></span></div>
       ${go('Blocklists', `${num(h.lists.names)} names, from ${shortDate(h.lists.built)}`, '', '#lists')}
       ${colo ? html`<div class="go"><span>Lookups are answered in</span><span class="val">${CITY[colo] ?? colo}</span></div>` : ''}
+      <a class="go" href="/send/"><span>Send<small>Moves photos, files and text between your phone and your PC. It’s a second app on the same server.</small></span>${icon.next}</a>
       <a class="go" href="https://github.com/franzxsu/private-dns" target="_blank" rel="noopener"><span>Source code</span><span class="val">GitHub</span>${icon.next}</a></section>`;
 });
 document.addEventListener('change', async (e) => {

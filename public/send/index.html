@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sends photos, files, links and copied text between your phone and your PC.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#bfe6d6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e2a22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Send">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/send/app.webmanifest">
+<link rel="icon" type="image/png" href="/send/icons/icon-64.png">
+<link rel="apple-touch-icon" href="/send/icons/icon-180.png">
+<link rel="preload" href="/send/fonts/bricolage-grotesque-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/send/css/app.css">
+<script type="module" src="/send/js/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<input hidden type="file" id="photos" accept="image/*,video/*" multiple>
+<input hidden type="file" id="files" multiple>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Send needs JavaScript.</noscript>
+</body>
+</html>

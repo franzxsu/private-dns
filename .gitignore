@@ -4,3 +4,4 @@ src/generated/lists.bin
 src/generated/lists.json
 test/out/
 public/files.json
+public/send/files.json
